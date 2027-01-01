@@ -76,7 +76,7 @@ jobs:
                   minSdk 24
                   targetSdk 34
                   versionCode runNo
-                  versionName '3.2'
+                  versionName '4.0'
               }
               buildTypes {
                   release {
@@ -2637,7 +2637,7 @@ jobs:
               }
 
               private static final String TMP = "_ordertmp";
-              private static final String VERSION = "3.2";
+              private static final String VERSION = "4.0";
 
               private static final String INTRO_HEAD = "كيف يقرأ الراديو الكارت؟";
 
@@ -2740,6 +2740,42 @@ jobs:
               private static final String SUB_B_BODY =
                       "يعرض كل ما على الكارت دون استثناء: الملفات🎵  ، والصور ، والفيديوهات ، والمستندات ، الخ... ، والمجلدات📁   مهما كان نوعها وعمقها";
 
+              private static final String SMART_HEAD = "التنظيم الذكي";
+
+              private static final String SMART_INTRO =
+                      "يفحص التطبيق المجلد📁   الذي تختاره بكل مجلداته📁   الداخلية، ويجمع ملفات MP3 🎵   التي تنتمي إلى برنامج أو سلسلة واحدة في مجلد📁   مستقل لكل منها، ولو كانت موزعة في أماكن مختلفة.\n"
+                              + "اجمع محتويات الكارت في مجلد📁   رئيسي واحد واختره، فأندرويد يمنع اختيار جذر الكارت.";
+
+              private static final String SMART_M_HEAD = "اختر طريقة التصنيف";
+
+              private static final String SMART_M_BODY =
+                      "يستعمل التطبيق إحداهما فقط، ولا يخلط بينهما.\n"
+                              + "١) البيانات الداخلية: يقارن العنوان والفنان والألبوم وفنان الألبوم ورقم المقطع ورقم القرص والنوع والتعليق والسنة، ويقبل الاختلافات البسيطة في الكتابة.\n"
+                              + "٢) أسماء الملفات: يكتشف الاسم المشترك للسلسلة، ويتجاهل رقم الحلقة أو الدرس وعنوانها التفصيلي والرموز. فتجتمع «إدارة الأعمال - الحلقة 01» و«إدارة الأعمال - الحلقة 02» في مجلد📁   «إدارة الأعمال».";
+
+              private static final String SMART_P_HEAD = "المعاينة قبل أي نقل";
+
+              private static final String SMART_P_BODY =
+                      "يعرض لك المجموعات، وملفات🎵   كل مجموعة ومكانها الأصلي، وما لم يُعرف بثقة.\n"
+                              + "وتعدّل أسماء المجلدات📁   وتنقل الملفات🎵   بين المجموعات بنفسك.\n"
+                              + "ولا يتحرك أي شيء إلا بعد تأكيدين منك.";
+
+              private static final String SMART_A_HEAD = "بعد التأكيد";
+
+              private static final String SMART_A_BODY =
+                      "تُجمع ملفات🎵   كل مجموعة في مجلد📁   باسمها، وتُرتَّب بأرقام الحلقات، وتبقى أسماؤها وبياناتها كما هي.\n"
+                              + "• النسخ المتطابقة تماماً توضع معاً في مجلد📁   «نسخ مكررة» داخل المجموعة.\n"
+                              + "• ما لم يُصنَّف يذهب إلى مجلد📁   «الملفات غير المصنفة»، مقسَّماً إلى مجلدات📁   لا يزيد أي منها عن 40 ملفاً🎵، ويجتمع فيها الأقرب إلى بعضه.\n"
+                              + "• المجلدات📁   الفارغة تماماً تُحذف.\n"
+                              + "• لا يُحذف أي ملف🎵 ولا يُستبدل ولا يُغيَّر اسمه.";
+
+              private static final String SMART_U_HEAD = "التراجع";
+
+              private static final String SMART_U_BODY =
+                      "زر «تراجع» يعيد الملفات🎵   إلى أماكنها الأصلية، حتى بعد إغلاق التطبيق.";
+
+              private static final String SMART_TIP = "نصيحة: جرّب أول مرة على نسخة صغيرة من الكارت.";
+
               private Uri rootUri;
               private TextView tvRoot, tvStatus, tvLog;
               private ProgressBar bar;
@@ -2759,8 +2795,10 @@ jobs:
 
               private LinearLayout orderPanel;
               private LinearLayout durationPanel;
+              private LinearLayout smartPanel;
+              private SmartTool smart;
               private DurationTool tool;
-              private Button tabOrder, tabDuration;
+              private Button tabOrder, tabDuration, tabSmart;
               private float dens;
 
               @Override
@@ -2800,14 +2838,19 @@ jobs:
                   tabs.setOrientation(LinearLayout.HORIZONTAL);
                   tabOrder = tabButton("ترتيب الكارت");
                   tabDuration = tabButton("حساب المدة والجدول");
-                  tabOrder.setOnClickListener(v -> selectTab(true));
-                  tabDuration.setOnClickListener(v -> selectTab(false));
+                  tabSmart = tabButton("التنظيم الذكي");
+                  tabOrder.setOnClickListener(v -> selectTab(0));
+                  tabDuration.setOnClickListener(v -> selectTab(1));
+                  tabSmart.setOnClickListener(v -> selectTab(2));
                   LinearLayout.LayoutParams t1 = new LinearLayout.LayoutParams(0, (int) (52 * d), 1f);
                   LinearLayout.LayoutParams t2 = new LinearLayout.LayoutParams(0, (int) (52 * d), 1f);
                   t1.setMargins((int) (4 * d), (int) (12 * d), (int) (4 * d), 0);
                   t2.setMargins((int) (4 * d), (int) (12 * d), (int) (4 * d), 0);
+                  LinearLayout.LayoutParams t3 = new LinearLayout.LayoutParams(0, (int) (52 * d), 1f);
+                  t3.setMargins((int) (4 * d), (int) (12 * d), (int) (4 * d), 0);
                   tabs.addView(tabOrder, t1);
                   tabs.addView(tabDuration, t2);
+                  tabs.addView(tabSmart, t3);
                   root.addView(tabs, new LinearLayout.LayoutParams(-1, -2));
 
                   orderPanel = new LinearLayout(this);
@@ -2837,7 +2880,10 @@ jobs:
                   tool = new DurationTool(this, ui, d);
                   durationPanel = tool.build();
                   root.addView(durationPanel, new LinearLayout.LayoutParams(-1, -2));
-                  selectTab(true);
+                  smart = new SmartTool(this, ui, d);
+                  smartPanel = smart.build();
+                  root.addView(smartPanel, new LinearLayout.LayoutParams(-1, -2));
+                  selectTab(0);
 
                   // ---------- ثم التعريف بالتطبيق ----------
                   TextView introTitle = text("التعريف بالتطبيق", 20, GOLD, true);
@@ -2901,15 +2947,39 @@ jobs:
                   sbh.setPadding(0, pad, 0, 0);
                   c3.addView(sbh);
                   c3.addView(para(SUB_B_BODY, pad / 4));
+                  root.addView(c3);
+
+                  LinearLayout c4 = card(pad, d);
+                  c4.addView(text(SMART_HEAD, 20, GOLD, true));
+                  c4.addView(para(SMART_INTRO, pad / 2));
+                  TextView s1 = text(SMART_M_HEAD, 18, MINT, true);
+                  s1.setPadding(0, pad, 0, 0);
+                  c4.addView(s1);
+                  c4.addView(para(SMART_M_BODY, pad / 4));
+                  TextView s2 = text(SMART_P_HEAD, 18, MINT, true);
+                  s2.setPadding(0, pad, 0, 0);
+                  c4.addView(s2);
+                  c4.addView(para(SMART_P_BODY, pad / 4));
+                  TextView s3 = text(SMART_A_HEAD, 18, MINT, true);
+                  s3.setPadding(0, pad, 0, 0);
+                  c4.addView(s3);
+                  c4.addView(para(SMART_A_BODY, pad / 4));
+                  TextView s4 = text(SMART_U_HEAD, 18, MINT, true);
+                  s4.setPadding(0, pad, 0, 0);
+                  c4.addView(s4);
+                  c4.addView(para(SMART_U_BODY, pad / 4));
+                  TextView s5 = text(SMART_TIP, 15, AMBER, true);
+                  s5.setPadding(0, pad, 0, 0);
+                  c4.addView(s5);
                   TextView company = text("شركة هود للتكنولوجيا", 16, GOLD, true);
                   company.setGravity(Gravity.CENTER);
                   company.setPadding(0, pad, 0, 0);
-                  c3.addView(company);
+                  c4.addView(company);
                   TextView ver = text("الإصدار " + VERSION, 13, SOFT, false);
                   ver.setGravity(Gravity.CENTER);
                   ver.setPadding(0, pad / 4, 0, 0);
-                  c3.addView(ver);
-                  root.addView(c3);
+                  c4.addView(ver);
+                  root.addView(c4);
 
                   // أيقونة الراديو في آخر التطبيق
                   ImageView radio = new ImageView(this);
@@ -2939,11 +3009,13 @@ jobs:
                   bt.setTextColor(on ? 0xFF1B2A22 : CREAM);
               }
 
-              private void selectTab(boolean order) {
-                  styleTab(tabOrder, order);
-                  styleTab(tabDuration, !order);
-                  orderPanel.setVisibility(order ? View.VISIBLE : View.GONE);
-                  durationPanel.setVisibility(order ? View.GONE : View.VISIBLE);
+              private void selectTab(int which) {
+                  styleTab(tabOrder, which == 0);
+                  styleTab(tabDuration, which == 1);
+                  styleTab(tabSmart, which == 2);
+                  orderPanel.setVisibility(which == 0 ? View.VISIBLE : View.GONE);
+                  durationPanel.setVisibility(which == 1 ? View.VISIBLE : View.GONE);
+                  smartPanel.setVisibility(which == 2 ? View.VISIBLE : View.GONE);
               }
 
               static String ar(String s) {
@@ -3028,6 +3100,10 @@ jobs:
                   }
                   if (req == 3) {
                       tool.onScanPicked(data.getData());
+                      return;
+                  }
+                  if (req == 4) {
+                      smart.onPicked(data.getData());
                       return;
                   }
                   rootUri = data.getData();
@@ -4539,6 +4615,1694 @@ jobs:
           }
           EOF
 
+          cat > app/src/main/java/com/example/ordercopy/Id3.java <<'EOF'
+          package com.example.ordercopy;
+
+          import java.io.IOException;
+          import java.io.InputStream;
+          import java.nio.charset.Charset;
+          import java.nio.charset.StandardCharsets;
+
+          // قارئ مبسّط لعلامات ID3 (الإصدارات 2.2 و2.3 و2.4 والإصدار 1) يتحمّل العربية المشوّهة
+          public class Id3 {
+
+              static class Tags {
+                  String title = "", artist = "", album = "", albumArtist = "", genre = "", comment = "", year = "";
+                  int track = 0, disc = 0;
+
+                  boolean any() {
+                      return !(title.isEmpty() && artist.isEmpty() && album.isEmpty() && albumArtist.isEmpty()
+                              && genre.isEmpty() && comment.isEmpty() && year.isEmpty() && track == 0 && disc == 0);
+                  }
+              }
+
+              private static final Charset W1256 = charsetOrLatin("windows-1256");
+
+              private static Charset charsetOrLatin(String n) {
+                  try {
+                      return Charset.forName(n);
+                  } catch (Exception e) {
+                      return StandardCharsets.ISO_8859_1;
+                  }
+              }
+
+              private static int readFully(InputStream in, byte[] b, int len) throws IOException {
+                  int got = 0;
+                  while (got < len) {
+                      int r = in.read(b, got, len - got);
+                      if (r < 0) break;
+                      got += r;
+                  }
+                  return got;
+              }
+
+              private static int syncsafe(byte[] b, int o) {
+                  return ((b[o] & 0x7F) << 21) | ((b[o + 1] & 0x7F) << 14) | ((b[o + 2] & 0x7F) << 7) | (b[o + 3] & 0x7F);
+              }
+
+              private static int be32(byte[] b, int o) {
+                  return ((b[o] & 0xFF) << 24) | ((b[o + 1] & 0xFF) << 16) | ((b[o + 2] & 0xFF) << 8) | (b[o + 3] & 0xFF);
+              }
+
+              static Tags read(InputStream in) throws IOException {
+                  Tags t = new Tags();
+                  byte[] h = new byte[10];
+                  if (readFully(in, h, 10) < 10) return t;
+                  if (h[0] != 'I' || h[1] != 'D' || h[2] != '3') return t;
+                  int ver = h[3] & 0xFF;
+                  int flags = h[5] & 0xFF;
+                  int size = syncsafe(h, 6);
+                  if (size <= 0 || size > 3_000_000) return t;
+                  byte[] buf = new byte[size];
+                  int got = readFully(in, buf, size);
+                  if (got < size) {
+                      byte[] c = new byte[got];
+                      System.arraycopy(buf, 0, c, 0, got);
+                      buf = c;
+                  }
+                  if (ver == 3 && (flags & 0x80) != 0) buf = deUnsync(buf);
+                  int p = 0;
+                  if ((flags & 0x40) != 0 && buf.length >= 4) {
+                      if (ver == 4) p = syncsafe(buf, 0);
+                      else if (ver == 3) p = be32(buf, 0) + 4;
+                      if (p < 0 || p > buf.length) p = 0;
+                  }
+                  int idLen = ver == 2 ? 3 : 4;
+                  int hdr = ver == 2 ? 6 : 10;
+                  while (p + hdr <= buf.length) {
+                      if (buf[p] == 0) break;
+                      String id = new String(buf, p, idLen, StandardCharsets.ISO_8859_1);
+                      int fs;
+                      if (ver == 2) fs = ((buf[p + 3] & 0xFF) << 16) | ((buf[p + 4] & 0xFF) << 8) | (buf[p + 5] & 0xFF);
+                      else if (ver == 4) fs = syncsafe(buf, p + 4);
+                      else fs = be32(buf, p + 4);
+                      int start = p + hdr;
+                      if (fs < 0 || start + fs > buf.length) break;
+                      if (fs > 0) frame(t, id, buf, start, fs);
+                      p = start + fs;
+                  }
+                  return t;
+              }
+
+              private static byte[] deUnsync(byte[] b) {
+                  byte[] o = new byte[b.length];
+                  int n = 0;
+                  for (int i = 0; i < b.length; i++) {
+                      o[n++] = b[i];
+                      if ((b[i] & 0xFF) == 0xFF && i + 1 < b.length && b[i + 1] == 0) i++;
+                  }
+                  byte[] r = new byte[n];
+                  System.arraycopy(o, 0, r, 0, n);
+                  return r;
+              }
+
+              private static void frame(Tags t, String id, byte[] b, int off, int len) {
+                  switch (id) {
+                      case "TIT2": case "TT2":
+                          if (t.title.isEmpty()) t.title = text(b, off, len);
+                          break;
+                      case "TPE1": case "TP1":
+                          if (t.artist.isEmpty()) t.artist = text(b, off, len);
+                          break;
+                      case "TALB": case "TAL":
+                          if (t.album.isEmpty()) t.album = text(b, off, len);
+                          break;
+                      case "TPE2": case "TP2":
+                          if (t.albumArtist.isEmpty()) t.albumArtist = text(b, off, len);
+                          break;
+                      case "TRCK": case "TRK":
+                          if (t.track == 0) t.track = num(text(b, off, len));
+                          break;
+                      case "TPOS": case "TPA":
+                          if (t.disc == 0) t.disc = num(text(b, off, len));
+                          break;
+                      case "TCON": case "TCO":
+                          if (t.genre.isEmpty()) t.genre = text(b, off, len);
+                          break;
+                      case "TYER": case "TYE":
+                          if (t.year.isEmpty()) t.year = text(b, off, len);
+                          break;
+                      case "TDRC":
+                          if (t.year.isEmpty()) {
+                              String y = text(b, off, len);
+                              t.year = y.length() >= 4 ? y.substring(0, 4) : y;
+                          }
+                          break;
+                      case "COMM": case "COM":
+                          if (t.comment.isEmpty()) t.comment = comment(b, off, len);
+                          break;
+                      default:
+                          break;
+                  }
+              }
+
+              private static int num(String s) {
+                  int i = 0, n = 0;
+                  s = s.trim();
+                  while (i < s.length() && Character.isDigit(s.charAt(i)) && i < 6) {
+                      n = n * 10 + (s.charAt(i) - '0');
+                      i++;
+                  }
+                  return n;
+              }
+
+              private static String clean(String s) {
+                  int z = s.indexOf('\0');
+                  if (z >= 0) s = s.substring(0, z);
+                  return s.trim();
+              }
+
+              static String text(byte[] b, int off, int len) {
+                  if (len < 2) return "";
+                  return clean(decode(b[off] & 0xFF, b, off + 1, len - 1));
+              }
+
+              private static String comment(byte[] b, int off, int len) {
+                  if (len < 5) return "";
+                  int enc = b[off] & 0xFF;
+                  int p = off + 4; // الترميز + اللغة (3)
+                  int end = off + len;
+                  int q = p;
+                  boolean wide = enc == 1 || enc == 2;
+                  if (wide) {
+                      while (q + 1 < end && !(b[q] == 0 && b[q + 1] == 0)) q += 2;
+                      q += 2;
+                  } else {
+                      while (q < end && b[q] != 0) q++;
+                      q += 1;
+                  }
+                  String desc = p < end ? clean(decode(enc, b, p, Math.max(0, Math.min(q - 2, end) - p))) : "";
+                  if (desc.startsWith("iTun")) return "";
+                  if (q >= end) return "";
+                  return clean(decode(enc, b, q, end - q));
+              }
+
+              private static String decode(int enc, byte[] b, int off, int len) {
+                  if (len <= 0) return "";
+                  switch (enc) {
+                      case 1: {
+                          if (len >= 2 && (b[off] & 0xFF) == 0xFE && (b[off + 1] & 0xFF) == 0xFF)
+                              return new String(b, off + 2, len - 2, StandardCharsets.UTF_16BE);
+                          if (len >= 2 && (b[off] & 0xFF) == 0xFF && (b[off + 1] & 0xFF) == 0xFE)
+                              return new String(b, off + 2, len - 2, StandardCharsets.UTF_16LE);
+                          return new String(b, off, len, StandardCharsets.UTF_16LE);
+                      }
+                      case 2:
+                          return new String(b, off, len, StandardCharsets.UTF_16BE);
+                      case 3:
+                          return new String(b, off, len, StandardCharsets.UTF_8);
+                      default:
+                          return latin(b, off, len);
+                  }
+              }
+
+              // الترميز 0 يستعمله كثيرون للعربية بنظام ويندوز 1256، فنجرّبه إن ظهرت حروف عليا
+              static String latin(byte[] b, int off, int len) {
+                  boolean high = false;
+                  for (int i = off; i < off + len; i++) {
+                      if ((b[i] & 0xFF) >= 0x80) {
+                          high = true;
+                          break;
+                      }
+                  }
+                  if (!high) return new String(b, off, len, StandardCharsets.ISO_8859_1);
+                  String w = new String(b, off, len, W1256);
+                  int ar = 0, non = 0;
+                  for (int i = 0; i < w.length(); i++) {
+                      char c = w.charAt(i);
+                      if (c >= 0x80) {
+                          non++;
+                          if (c >= 0x0600 && c <= 0x06FF) ar++;
+                      }
+                  }
+                  if (non > 0 && ar * 2 >= non) return w;
+                  return new String(b, off, len, StandardCharsets.ISO_8859_1);
+              }
+
+              // آخر 128 بايت من الملف (ID3v1)
+              static Tags readV1(byte[] last128) {
+                  Tags t = new Tags();
+                  if (last128 == null || last128.length < 128) return t;
+                  if (last128[0] != 'T' || last128[1] != 'A' || last128[2] != 'G') return t;
+                  t.title = clean(latin(last128, 3, 30));
+                  t.artist = clean(latin(last128, 33, 30));
+                  t.album = clean(latin(last128, 63, 30));
+                  t.year = clean(latin(last128, 93, 4));
+                  t.comment = clean(latin(last128, 97, 28));
+                  if (last128[125] == 0 && last128[126] != 0) t.track = last128[126] & 0xFF;
+                  return t;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/ordercopy/Smart.java <<'EOF'
+          package com.example.ordercopy;
+
+          import java.util.ArrayList;
+          import java.util.Arrays;
+          import java.util.Collections;
+          import java.util.Comparator;
+          import java.util.HashMap;
+          import java.util.HashSet;
+          import java.util.IdentityHashMap;
+          import java.util.LinkedHashMap;
+          import java.util.List;
+          import java.util.Map;
+          import java.util.Set;
+
+          // منطق التنظيم الذكي: اكتشاف السلاسل من أسماء الملفات أو من البيانات الداخلية (بلا أي اعتماد على أندرويد)
+          public class Smart {
+
+              static final int MAX_UNCLASSIFIED = 40;
+
+              static class SFile {
+                  String name = "";
+                  String path = "";
+                  long size;
+                  Object ref;
+                  Id3.Tags tags = new Id3.Tags();
+                  String key = "";
+                  String show = "";
+                  SFile primary;
+                  List<SFile> copies = new ArrayList<>();
+              }
+
+              static class Group {
+                  String name = "";
+                  List<SFile> files = new ArrayList<>();
+                  int confidence;
+                  boolean unclassified;
+                  boolean skip;
+              }
+
+              // ------------------------------------------------------------------ كلمات تدل على رقم الحلقة لا على اسم السلسلة
+              private static final Set<String> MARK = new HashSet<>();
+
+              static {
+                  String[] w = {"حلقة", "درس", "جزء", "مجلس", "محاضرة", "باب", "فصل", "مقطع", "شريط", "قسم", "وحدة",
+                          "لقاء", "مادة", "مج", "مجلد", "episode", "ep", "part", "lesson", "lecture", "chapter", "track", "vol", "volume",
+                          "cd", "disc", "session", "no", "number"};
+                  for (String x : w) {
+                      List<String> t = Sorter.prep(Sorter.norm(x));
+                      if (!t.isEmpty()) MARK.add(t.get(0));
+                  }
+              }
+
+              private static final Set<String> STOP = new HashSet<>();
+
+              static {
+                  String[] w = {"من", "في", "عن", "على", "إلى", "الى", "و", "مع", "حول", "بعنوان"};
+                  for (String x : w) {
+                      List<String> t = Sorter.prep(Sorter.norm(x));
+                      if (!t.isEmpty()) STOP.add(t.get(0));
+                  }
+              }
+
+              // يحذف حروف الجر الزائدة من أول اسم السلسلة، مثل «من مختصر ...»
+              private static String[] trimStops(StringBuilder key, StringBuilder show) {
+                  String[] k = key.toString().split(" ");
+                  String[] sh = show.toString().split(" ");
+                  int drop = 0;
+                  while (drop < k.length - 1 && STOP.contains(k[drop])) drop++;
+                  if (drop == 0 || drop >= sh.length) return new String[]{key.toString(), show.toString()};
+                  return new String[]{String.join(" ", java.util.Arrays.copyOfRange(k, drop, k.length)),
+                          String.join(" ", java.util.Arrays.copyOfRange(sh, drop, sh.length))};
+              }
+
+              static boolean isMarker(String tok) {
+                  return Sorter.isDigits(tok) || MARK.contains(tok) || Sorter.wordNumber(Collections.singletonList(tok)) > 0;
+              }
+
+              private static List<String> canon(String w) {
+                  return Sorter.prep(Sorter.stripTech(Sorter.norm(w)));
+              }
+
+              // ------------------------------------------------------------------ اسم السلسلة من اسم الملف
+              private static boolean hasNumber(List<String> t) {
+                  for (String x : t) {
+                      if (Sorter.isDigits(x) || Sorter.wordNumber(Collections.singletonList(x)) > 0) return true;
+                  }
+                  return false;
+              }
+
+              private static boolean hasMark(List<String> t) {
+                  for (String x : t) {
+                      if (MARK.contains(x)) return true;
+                  }
+                  return false;
+              }
+
+              // يرجع {المفتاح المطبَّع، النص الأصلي للعرض}
+              static String[] seriesOf(String fileName) {
+                  String base = Sorter.stripExt(fileName);
+                  String[] segs = base.split("[\\-–—_|:.،؛;,()\\[\\]{}#*~•/\\\\]+");
+                  String[] fallback = null;
+                  for (String seg : segs) {
+                      String[] ws = seg.trim().split("\\s+");
+                      List<List<String>> ts = new ArrayList<>();
+                      List<String> orig = new ArrayList<>();
+                      for (String w : ws) {
+                          if (w.isEmpty()) continue;
+                          List<String> t = canon(w);
+                          if (t.isEmpty()) continue;
+                          ts.add(t);
+                          orig.add(w);
+                      }
+                      // كلمة الحلقة/الدرس لا تُعدّ علامة إلا إذا تبعها رقم، فيبقى «تفسير جزء عم» اسماً
+                      boolean[] brk = new boolean[ts.size()];
+                      for (int i = 0; i < ts.size(); i++) {
+                          boolean num = hasNumber(ts.get(i));
+                          boolean mk = hasMark(ts.get(i)) && i + 1 < ts.size() && hasNumber(ts.get(i + 1));
+                          brk[i] = num || mk;
+                      }
+                      StringBuilder key = new StringBuilder();
+                      StringBuilder show = new StringBuilder();
+                      for (int i = 0; i < ts.size(); i++) {
+                          if (brk[i]) break;
+                          for (String x : ts.get(i)) {
+                              if (key.length() > 0) key.append(' ');
+                              key.append(x);
+                          }
+                          if (show.length() > 0) show.append(' ');
+                          show.append(orig.get(i));
+                      }
+                      if (key.length() > 0) return trimStops(key, show);
+                      if (fallback == null) {
+                          // لا شيء قبل الرقم: نأخذ الكلام الذي بعده مثل «01 إدارة الأعمال»
+                          StringBuilder k2 = new StringBuilder();
+                          StringBuilder s2 = new StringBuilder();
+                          for (int i = 0; i < ts.size(); i++) {
+                              if (brk[i] || (i > 0 && brk[i - 1] && hasMark(ts.get(i - 1)) && !hasNumber(ts.get(i - 1)))) continue;
+                              if (hasNumber(ts.get(i))) continue;
+                              for (String x : ts.get(i)) {
+                                  if (k2.length() > 0) k2.append(' ');
+                                  k2.append(x);
+                              }
+                              if (s2.length() > 0) s2.append(' ');
+                              s2.append(orig.get(i));
+                          }
+                          if (k2.length() > 0) fallback = trimStops(k2, s2);
+                      }
+                  }
+                  return fallback != null ? fallback : new String[]{"", ""};
+              }
+
+              // ------------------------------------------------------------------ تشابه المفاتيح
+              private static int lev(String a, String b, int max) {
+                  int n = a.length(), m = b.length();
+                  if (Math.abs(n - m) > max) return -1;
+                  int[] prev = new int[m + 1];
+                  int[] cur = new int[m + 1];
+                  for (int j = 0; j <= m; j++) prev[j] = j;
+                  for (int i = 1; i <= n; i++) {
+                      cur[0] = i;
+                      int best = cur[0];
+                      for (int j = 1; j <= m; j++) {
+                          int c = a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1;
+                          cur[j] = Math.min(Math.min(cur[j - 1] + 1, prev[j] + 1), prev[j - 1] + c);
+                          if (cur[j] < best) best = cur[j];
+                      }
+                      if (best > max) return -1;
+                      int[] t = prev;
+                      prev = cur;
+                      cur = t;
+                  }
+                  return prev[m] <= max ? prev[m] : -1;
+              }
+
+              static boolean similarKeys(String a, String b) {
+                  if (a.equals(b)) return true;
+                  String[] ta = a.split(" ");
+                  String[] tb = b.split(" ");
+                  String[] s = ta.length <= tb.length ? ta : tb;
+                  String[] l = ta.length <= tb.length ? tb : ta;
+                  if (s.length >= 2 && s.length < l.length) {
+                      boolean pre = true;
+                      for (int i = 0; i < s.length; i++) {
+                          if (!s[i].equals(l[i])) {
+                              pre = false;
+                              break;
+                          }
+                      }
+                      if (pre) return true;
+                  }
+                  int la = a.length(), lb = b.length();
+                  if (Math.min(la, lb) < 7 || Math.abs(la - lb) > 2) return false;
+                  if (a.charAt(0) != b.charAt(0)) return false;
+                  int d = lev(a, b, 2);
+                  return d >= 0 && (double) d / Math.max(la, lb) <= 0.12;
+              }
+
+              private static String commonShow(List<SFile> files) {
+                  Map<String, Integer> cnt = new HashMap<>();
+                  for (SFile f : files) {
+                      if (f.show.isEmpty()) continue;
+                      cnt.merge(f.show, 1, Integer::sum);
+                  }
+                  String best = "";
+                  int bc = -1;
+                  for (Map.Entry<String, Integer> e : cnt.entrySet()) {
+                      int c = e.getValue();
+                      if (c > bc || (c == bc && e.getKey().length() < best.length())) {
+                          best = e.getKey();
+                          bc = c;
+                      }
+                  }
+                  return best;
+              }
+
+              private static int confName(Group g, String key) {
+                  int tokens = key.isEmpty() ? 0 : key.split(" ").length;
+                  int c = 40 + 8 * Math.min(g.files.size(), 6) + (tokens >= 2 ? 10 : 0);
+                  if (key.length() < 5) c -= 20;
+                  return Math.max(0, Math.min(100, c));
+              }
+
+              // ------------------------------------------------------------------ الطريقة الثانية: أسماء الملفات
+              static List<Group> groupByName(List<SFile> files, List<SFile> leftovers) {
+                  Map<String, List<SFile>> byKey = new LinkedHashMap<>();
+                  for (SFile f : files) {
+                      String[] k = seriesOf(f.name);
+                      f.key = k[0];
+                      f.show = k[1];
+                      if (f.key.isEmpty()) {
+                          leftovers.add(f);
+                      } else {
+                          byKey.computeIfAbsent(f.key, x -> new ArrayList<>()).add(f);
+                      }
+                  }
+                  final Map<String, List<SFile>> bk = byKey;
+                  List<String> keys = new ArrayList<>(byKey.keySet());
+                  Collections.sort(keys, (a, b) -> bk.get(b).size() - bk.get(a).size());
+                  Map<String, List<String>> repsByFirst = new HashMap<>();
+                  Map<String, String> repOf = new HashMap<>();
+                  for (String k : keys) {
+                      String first = k.split(" ")[0];
+                      String found = null;
+                      List<String> cand = repsByFirst.get(first);
+                      if (cand != null) {
+                          for (String r : cand) {
+                              if (similarKeys(k, r)) {
+                                  found = r;
+                                  break;
+                              }
+                          }
+                      }
+                      if (found == null) {
+                          repsByFirst.computeIfAbsent(first, x -> new ArrayList<>()).add(k);
+                          found = k;
+                      }
+                      repOf.put(k, found);
+                  }
+                  Map<String, List<SFile>> merged = new LinkedHashMap<>();
+                  for (String k : keys) merged.computeIfAbsent(repOf.get(k), x -> new ArrayList<>()).addAll(byKey.get(k));
+                  List<Group> out = new ArrayList<>();
+                  for (Map.Entry<String, List<SFile>> e : merged.entrySet()) {
+                      if (e.getValue().size() < 2) {
+                          leftovers.addAll(e.getValue());
+                          continue;
+                      }
+                      Group g = new Group();
+                      g.files.addAll(e.getValue());
+                      g.name = commonShow(g.files);
+                      if (g.name.isEmpty()) g.name = e.getKey();
+                      g.confidence = confName(g, e.getKey());
+                      if (g.confidence < 35) {
+                          leftovers.addAll(g.files);
+                          continue;
+                      }
+                      out.add(g);
+                  }
+                  Collections.sort(out, (a, b) -> b.files.size() - a.files.size());
+                  return out;
+              }
+
+              // ------------------------------------------------------------------ الطريقة الأولى: البيانات الداخلية
+              private static String nk(String s) {
+                  if (s == null || s.trim().isEmpty()) return "";
+                  List<String> t = Sorter.prep(Sorter.stripTech(Sorter.norm(s)));
+                  return Sorter.join(t, 0, t.size());
+              }
+
+              private static boolean artistsCompat(String a, String b) {
+                  return a.isEmpty() || b.isEmpty() || similarKeys(a, b);
+              }
+
+              static List<Group> groupByMeta(List<SFile> files, List<SFile> leftovers) {
+                  Map<String, List<SFile>> by = new LinkedHashMap<>();
+                  for (SFile f : files) {
+                      Id3.Tags t = f.tags;
+                      String album = nk(t.album);
+                      String artist = nk(t.albumArtist.isEmpty() ? t.artist : t.albumArtist);
+                      String comment = nk(t.comment);
+                      String key;
+                      String show;
+                      if (!album.isEmpty()) {
+                          key = album + "|" + artist;
+                          show = t.album.trim();
+                      } else if (!artist.isEmpty() && !comment.isEmpty()) {
+                          key = "~" + comment + "|" + artist;
+                          show = t.comment.trim();
+                      } else {
+                          leftovers.add(f);
+                          continue;
+                      }
+                      f.key = key;
+                      f.show = show;
+                      by.computeIfAbsent(key, x -> new ArrayList<>()).add(f);
+                  }
+                  final Map<String, List<SFile>> bk = by;
+                  List<String> keys = new ArrayList<>(by.keySet());
+                  Collections.sort(keys, (a, b) -> bk.get(b).size() - bk.get(a).size());
+                  List<String> reps = new ArrayList<>();
+                  Map<String, String> repOf = new HashMap<>();
+                  for (String k : keys) {
+                      String found = null;
+                      int bar = k.lastIndexOf('|');
+                      String ka = k.substring(0, bar), kr = k.substring(bar + 1);
+                      for (String r : reps) {
+                          int rb = r.lastIndexOf('|');
+                          String ra = r.substring(0, rb), rr = r.substring(rb + 1);
+                          if (k.charAt(0) == '~' != (r.charAt(0) == '~')) continue;
+                          if (similarKeys(ka, ra) && artistsCompat(kr, rr)) {
+                              found = r;
+                              break;
+                          }
+                      }
+                      if (found == null) {
+                          reps.add(k);
+                          found = k;
+                      }
+                      repOf.put(k, found);
+                  }
+                  Map<String, List<SFile>> merged = new LinkedHashMap<>();
+                  for (String k : keys) merged.computeIfAbsent(repOf.get(k), x -> new ArrayList<>()).addAll(by.get(k));
+                  List<Group> out = new ArrayList<>();
+                  for (Map.Entry<String, List<SFile>> e : merged.entrySet()) {
+                      if (e.getValue().size() < 2) {
+                          leftovers.addAll(e.getValue());
+                          continue;
+                      }
+                      Group g = new Group();
+                      g.files.addAll(e.getValue());
+                      g.name = commonShow(g.files);
+                      int c = 55 + Math.min(10, g.files.size());
+                      int withArtist = 0, withTrack = 0;
+                      Map<String, Integer> years = new HashMap<>();
+                      for (SFile f : g.files) {
+                          if (!f.tags.artist.isEmpty() || !f.tags.albumArtist.isEmpty()) withArtist++;
+                          if (f.tags.track > 0) withTrack++;
+                          if (!f.tags.year.isEmpty()) years.merge(f.tags.year, 1, Integer::sum);
+                      }
+                      int n = g.files.size();
+                      if (withArtist * 10 >= n * 7) c += 15;
+                      if (withTrack * 10 >= n * 7) c += 10;
+                      for (int v : years.values()) {
+                          if (v * 10 >= n * 7) {
+                              c += 10;
+                              break;
+                          }
+                      }
+                      g.confidence = Math.min(100, c);
+                      out.add(g);
+                  }
+                  Collections.sort(out, (a, b) -> b.files.size() - a.files.size());
+                  return out;
+              }
+
+              // ------------------------------------------------------------------ ترتيب ملفات المجموعة بأرقامها
+              static List<SFile> ordered(List<SFile> files) {
+                  boolean tracks = files.size() > 1;
+                  Set<String> seen = new HashSet<>();
+                  for (SFile f : files) {
+                      if (f.tags.track <= 0 || !seen.add(f.tags.disc + ":" + f.tags.track)) {
+                          tracks = false;
+                          break;
+                      }
+                  }
+                  List<SFile> out = new ArrayList<>(files);
+                  if (tracks) {
+                      Collections.sort(out, (a, b) -> a.tags.disc != b.tags.disc ? a.tags.disc - b.tags.disc : a.tags.track - b.tags.track);
+                      return out;
+                  }
+                  List<MainActivity.Item> items = new ArrayList<>();
+                  Map<MainActivity.Item, SFile> map = new IdentityHashMap<>();
+                  for (SFile f : files) {
+                      MainActivity.Item it = new MainActivity.Item();
+                      it.name = f.name;
+                      it.dir = false;
+                      items.add(it);
+                      map.put(it, f);
+                  }
+                  Sorter.Result r = Sorter.sort(items);
+                  out.clear();
+                  for (MainActivity.Item it : r.items) out.add(map.get(it));
+                  return out;
+              }
+
+              // ------------------------------------------------------------------ النسخ المتطابقة تماماً
+              // hash: بصمة المحتوى لكل ملف جرى فحصه (الباقي بلا بصمة)
+              static List<SFile> applyDuplicates(List<SFile> all, Map<SFile, String> hash) {
+                  Map<String, List<SFile>> by = new LinkedHashMap<>();
+                  for (SFile f : all) {
+                      String h = hash.get(f);
+                      if (h == null || h.isEmpty()) continue;
+                      by.computeIfAbsent(f.size + ":" + h, x -> new ArrayList<>()).add(f);
+                  }
+                  Set<SFile> copies = new HashSet<>();
+                  for (List<SFile> l : by.values()) {
+                      if (l.size() < 2) continue;
+                      Collections.sort(l, Comparator.comparing((SFile f) -> f.path).thenComparing(f -> f.name));
+                      SFile p = l.get(0);
+                      for (int i = 1; i < l.size(); i++) {
+                          l.get(i).primary = p;
+                          p.copies.add(l.get(i));
+                          copies.add(l.get(i));
+                      }
+                  }
+                  List<SFile> out = new ArrayList<>();
+                  for (SFile f : all) {
+                      if (!copies.contains(f)) out.add(f);
+                  }
+                  return out;
+              }
+
+              // ------------------------------------------------------------------ غير المصنَّف: مجلدات لا تزيد عن 40 ملفاً
+              private static String sortKey(SFile f) {
+                  String[] k = seriesOf(f.name);
+                  if (!k[0].isEmpty()) return k[0];
+                  List<String> t = Sorter.prep(Sorter.stripTech(Sorter.norm(Sorter.stripExt(f.name))));
+                  return Sorter.join(t, 0, t.size());
+              }
+
+              static List<Group> chunkUnclassified(List<SFile> files, int max) {
+                  List<SFile> sorted = new ArrayList<>(files);
+                  final Map<SFile, String> sk = new IdentityHashMap<>();
+                  for (SFile f : sorted) sk.put(f, sortKey(f));
+                  Collections.sort(sorted, (a, b) -> sk.get(a).compareTo(sk.get(b)));
+                  List<Group> out = new ArrayList<>();
+                  int i = 0;
+                  int num = 1;
+                  while (i < sorted.size()) {
+                      int end = Math.min(sorted.size(), i + max);
+                      if (end < sorted.size()) {
+                          // نُبقي الكلمة الأولى المتشابهة معاً إن أمكن
+                          int cut = end;
+                          String firstTok = sk.get(sorted.get(end - 1)).split(" ")[0];
+                          while (cut > i + (max * 6) / 10 && sk.get(sorted.get(cut)).split(" ")[0].equals(firstTok)
+                                  && sk.get(sorted.get(cut - 1)).split(" ")[0].equals(firstTok)) {
+                              cut--;
+                          }
+                          if (cut > i + (max * 6) / 10) end = cut;
+                      }
+                      Group g = new Group();
+                      g.unclassified = true;
+                      g.files.addAll(sorted.subList(i, end));
+                      g.name = chunkName(g.files, sk, num);
+                      out.add(g);
+                      num++;
+                      i = end;
+                  }
+                  return out;
+              }
+
+              private static String chunkName(List<SFile> files, Map<SFile, String> sk, int num) {
+                  String[] a = sk.get(files.get(0)).split(" ");
+                  String[] b = sk.get(files.get(files.size() - 1)).split(" ");
+                  int n = 0;
+                  while (n < a.length && n < b.length && a[n].equals(b[n]) && !a[n].isEmpty()) n++;
+                  if (n >= 1) {
+                      String[] shows = seriesOf(files.get(0).name)[1].split("\\s+");
+                      if (shows.length >= n && n >= 1 && !shows[0].isEmpty()) {
+                          return String.join(" ", Arrays.copyOfRange(shows, 0, n));
+                      }
+                  }
+                  return String.format("مجموعة %02d", num);
+              }
+
+              // اسم مجلد صالح على نظام FAT
+              static String safeName(String s) {
+                  String t = s.replaceAll("[\\\\/:*?\"<>|\\u0000-\\u001f]", " ").replaceAll("\\s+", " ").trim();
+                  while (t.endsWith(".")) t = t.substring(0, t.length() - 1).trim();
+                  if (t.length() > 80) t = t.substring(0, 80).trim();
+                  return t.isEmpty() ? "مجموعة" : t;
+              }
+          }
+          EOF
+
+          cat > app/src/main/java/com/example/ordercopy/SmartTool.java <<'EOF'
+          package com.example.ordercopy;
+
+          import android.app.AlertDialog;
+          import android.content.ContentResolver;
+          import android.content.DialogInterface;
+          import android.content.Intent;
+          import android.database.Cursor;
+          import android.net.Uri;
+          import android.os.Handler;
+          import android.os.ParcelFileDescriptor;
+          import android.provider.DocumentsContract;
+          import android.view.Gravity;
+          import android.view.View;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.ProgressBar;
+          import android.widget.TextView;
+
+          import androidx.documentfile.provider.DocumentFile;
+
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          import java.io.ByteArrayOutputStream;
+          import java.io.File;
+          import java.io.FileInputStream;
+          import java.io.FileOutputStream;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.nio.ByteBuffer;
+          import java.nio.channels.FileChannel;
+          import java.nio.charset.StandardCharsets;
+          import java.security.MessageDigest;
+          import java.util.ArrayList;
+          import java.util.HashMap;
+          import java.util.HashSet;
+          import java.util.List;
+          import java.util.Locale;
+          import java.util.Map;
+          import java.util.Set;
+          import java.util.concurrent.ConcurrentHashMap;
+          import java.util.concurrent.ExecutorService;
+          import java.util.concurrent.Executors;
+          import java.util.concurrent.TimeUnit;
+          import java.util.concurrent.atomic.AtomicInteger;
+
+          // التنظيم الذكي: يصنّف ملفات MP3 إلى سلاسل ويجمعها في مجلدات بعد معاينة وتأكيدين، مع سجل للتراجع
+          public class SmartTool {
+
+              static final int GOLD = 0xFFD4AF37;
+              static final int MINT = 0xFF7ED6A8;
+              static final int CORAL = 0xFFFF8A75;
+              static final int CREAM = 0xFFF5F0E1;
+              static final int SOFT = 0xFFB9CFC4;
+              static final int CARDC = 0xFF174C3A;
+              static final int LINEC = 0xFF2C6A54;
+
+              private static final String JOURNAL = "smart_undo.json";
+              private static final String CARD_JOURNAL = ".joc_organizer_undo.json";
+              private static final String DUP_NAME = "نسخ مكررة";
+              private static final String UNCL_NAME = "الملفات غير المصنفة";
+
+              static class Ref {
+                  DocumentFile file;
+                  DocumentFile parent;
+              }
+
+              private final MainActivity act;
+              private final Handler ui;
+              private final float d;
+
+              private Button btnPick, btnM1, btnM2, btnScan, btnRun, btnUndo;
+              private TextView tvScope, tvStatus, tvSummary, tvResult;
+              private ProgressBar prog;
+              private LinearLayout listBox;
+
+              private Uri scopeUri;
+              private DocumentFile scope;
+              private int method = 0;
+              private volatile boolean busy = false;
+              private boolean hasReport = false;
+              private List<Smart.Group> groups = new ArrayList<>();
+              private Smart.Group unclass = new Smart.Group();
+              private int scannedCount = 0;
+              private int dupFiles = 0;
+              private final Set<Smart.Group> open = new HashSet<>();
+
+              SmartTool(MainActivity act, Handler ui, float density) {
+                  this.act = act;
+                  this.ui = ui;
+                  this.d = density;
+              }
+
+              // ------------------------------------------------------------------ الواجهة
+              LinearLayout build() {
+                  int pad = (int) (14 * d);
+                  LinearLayout p = new LinearLayout(act);
+                  p.setOrientation(LinearLayout.VERTICAL);
+
+                  btnPick = act.makeButton("اختر المجلد الرئيسي", v -> act.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), 4));
+                  p.addView(btnPick);
+                  tvScope = act.text("لم يتم الاختيار", 15, SOFT, false);
+                  p.addView(tvScope);
+
+                  TextView lbl = act.text("اختر طريقة التصنيف:", 15, CREAM, true);
+                  lbl.setPadding(0, (int) (8 * d), 0, 0);
+                  p.addView(lbl);
+                  btnM1 = act.makeButton("١) البيانات الداخلية للملفات", v -> setMethod(1), false);
+                  p.addView(btnM1);
+                  btnM2 = act.makeButton("٢) أسماء الملفات واسم السلسلة المشترك", v -> setMethod(2), false);
+                  p.addView(btnM2);
+
+                  btnScan = act.makeButton("افحص وصنّف (معاينة بلا نقل)", v -> scan());
+                  btnScan.setEnabled(false);
+                  p.addView(btnScan);
+
+                  prog = new ProgressBar(act);
+                  prog.setIndeterminate(true);
+                  prog.setVisibility(View.GONE);
+                  p.addView(prog, new LinearLayout.LayoutParams((int) (32 * d), (int) (32 * d)));
+                  tvStatus = act.text("", 14, SOFT, false);
+                  p.addView(tvStatus);
+
+                  tvSummary = act.text("", 15, CREAM, false);
+                  tvSummary.setBackground(act.shape(CARDC, 16, 0));
+                  tvSummary.setPadding(pad, pad, pad, pad);
+                  tvSummary.setVisibility(View.GONE);
+                  LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-1, -2);
+                  sl.topMargin = (int) (10 * d);
+                  p.addView(tvSummary, sl);
+
+                  listBox = new LinearLayout(act);
+                  listBox.setOrientation(LinearLayout.VERTICAL);
+                  p.addView(listBox, new LinearLayout.LayoutParams(-1, -2));
+
+                  btnRun = act.makeButton("نفّذ التنظيم", v -> confirmRun());
+                  btnRun.setEnabled(false);
+                  p.addView(btnRun);
+
+                  tvResult = act.text("", 14, MINT, false);
+                  tvResult.setVisibility(View.GONE);
+                  p.addView(tvResult);
+
+                  btnUndo = act.makeButton("تراجع عن آخر تنظيم", v -> confirmUndo(), false);
+                  p.addView(btnUndo);
+                  refreshButtons();
+                  return p;
+              }
+
+              private void setMethod(int m) {
+                  if (busy) return;
+                  method = m;
+                  btnM1.setText((m == 1 ? "✔ " : "") + "١) البيانات الداخلية للملفات");
+                  btnM2.setText((m == 2 ? "✔ " : "") + "٢) أسماء الملفات واسم السلسلة المشترك");
+                  resetResults();
+                  refreshButtons();
+              }
+
+              private File journalFile() {
+                  return new File(act.getFilesDir(), JOURNAL);
+              }
+
+              private void refreshButtons() {
+                  btnPick.setEnabled(!busy);
+                  btnM1.setEnabled(!busy);
+                  btnM2.setEnabled(!busy);
+                  btnScan.setEnabled(!busy && scope != null && method != 0);
+                  btnRun.setEnabled(!busy && hasReport);
+                  btnUndo.setEnabled(!busy && journalFile().exists());
+              }
+
+              private void resetResults() {
+                  hasReport = false;
+                  groups = new ArrayList<>();
+                  unclass = new Smart.Group();
+                  open.clear();
+                  tvSummary.setVisibility(View.GONE);
+                  listBox.removeAllViews();
+                  tvResult.setVisibility(View.GONE);
+                  tvStatus.setText("");
+              }
+
+              void onPicked(Uri uri) {
+                  if (busy || uri == null) return;
+                  try {
+                      act.getContentResolver().takePersistableUriPermission(uri,
+                              Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                  } catch (Exception ignored) {
+                  }
+                  scopeUri = uri;
+                  scope = DocumentFile.fromTreeUri(act, uri);
+                  String n = (scope != null && scope.getName() != null) ? scope.getName() : "";
+                  tvScope.setText("المختار: " + n);
+                  resetResults();
+                  refreshButtons();
+              }
+
+              private void toast(String m) {
+                  new AlertDialog.Builder(act).setMessage(m).setPositiveButton("حسناً", null).show();
+              }
+
+              // ------------------------------------------------------------------ الفحص والتصنيف
+              private void collect(DocumentFile dir, String path, List<Smart.SFile> out) {
+                  DocumentFile[] kids = dir.listFiles();
+                  for (DocumentFile k : kids) {
+                      String nm = k.getName();
+                      if (nm == null || nm.startsWith(".")) continue;
+                      if (k.isDirectory()) {
+                          if (nm.equals("_ordertmp")) continue;
+                          collect(k, path.isEmpty() ? nm : path + "/" + nm, out);
+                      } else if (k.isFile() && nm.toLowerCase(Locale.US).endsWith(".mp3")) {
+                          Smart.SFile f = new Smart.SFile();
+                          f.name = nm;
+                          f.path = path;
+                          Ref r = new Ref();
+                          r.file = k;
+                          r.parent = dir;
+                          f.ref = r;
+                          out.add(f);
+                      }
+                  }
+              }
+
+              private void readTags(Smart.SFile f) {
+                  Ref r = (Ref) f.ref;
+                  ContentResolver cr = act.getContentResolver();
+                  InputStream in = null;
+                  try {
+                      in = cr.openInputStream(r.file.getUri());
+                      if (in != null) f.tags = Id3.read(in);
+                  } catch (Exception ignored) {
+                  } finally {
+                      try {
+                          if (in != null) in.close();
+                      } catch (Exception ignored) {
+                      }
+                  }
+                  if (!f.tags.any()) {
+                      ParcelFileDescriptor pfd = null;
+                      try {
+                          pfd = cr.openFileDescriptor(r.file.getUri(), "r");
+                          if (pfd != null) {
+                              FileInputStream fis = new FileInputStream(pfd.getFileDescriptor());
+                              FileChannel ch = fis.getChannel();
+                              long sz = ch.size();
+                              if (sz > 128) {
+                                  ch.position(sz - 128);
+                                  ByteBuffer bb = ByteBuffer.allocate(128);
+                                  while (bb.hasRemaining() && ch.read(bb) > 0) {
+                                  }
+                                  f.tags = Id3.readV1(bb.array());
+                              }
+                          }
+                      } catch (Exception ignored) {
+                      } finally {
+                          try {
+                              if (pfd != null) pfd.close();
+                          } catch (Exception ignored) {
+                          }
+                      }
+                  }
+              }
+
+              private String hashOf(Smart.SFile f) {
+                  Ref r = (Ref) f.ref;
+                  InputStream in = null;
+                  try {
+                      MessageDigest md = MessageDigest.getInstance("MD5");
+                      in = act.getContentResolver().openInputStream(r.file.getUri());
+                      if (in == null) return "";
+                      byte[] buf = new byte[65536];
+                      int n;
+                      while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+                      byte[] h = md.digest();
+                      StringBuilder sb = new StringBuilder();
+                      for (byte b : h) sb.append(String.format(Locale.US, "%02x", b));
+                      return sb.toString();
+                  } catch (Exception e) {
+                      return "";
+                  } finally {
+                      try {
+                          if (in != null) in.close();
+                      } catch (Exception ignored) {
+                      }
+                  }
+              }
+
+              private void scan() {
+                  if (busy || scope == null || method == 0) return;
+                  busy = true;
+                  resetResults();
+                  refreshButtons();
+                  prog.setVisibility(View.VISIBLE);
+                  tvStatus.setText("جاري فحص المجلد...");
+                  final int m = method;
+                  new Thread(() -> doScan(m)).start();
+              }
+
+              private void doScan(int m) {
+                  try {
+                      final List<Smart.SFile> files = new ArrayList<>();
+                      collect(scope, "", files);
+                      final int n = files.size();
+                      ui.post(() -> tvStatus.setText(MainActivity.ar("وُجد " + n + " ملف MP3، جاري قراءتها...")));
+
+                      final AtomicInteger done = new AtomicInteger(0);
+                      ExecutorService pool = Executors.newFixedThreadPool(4);
+                      for (final Smart.SFile f : files) {
+                          pool.execute(() -> {
+                              Ref r = (Ref) f.ref;
+                              try {
+                                  f.size = r.file.length();
+                              } catch (Exception ignored) {
+                              }
+                              if (m == 1) readTags(f);
+                              final int dn = done.incrementAndGet();
+                              if (dn % 20 == 0 || dn == n) ui.post(() -> tvStatus.setText(MainActivity.ar(dn + " / " + n)));
+                          });
+                      }
+                      pool.shutdown();
+                      pool.awaitTermination(3, TimeUnit.HOURS);
+
+                      // النسخ المتطابقة تماماً: نقارن المحتوى للملفات ذات الحجم نفسه فقط
+                      Map<Long, List<Smart.SFile>> bySize = new HashMap<>();
+                      for (Smart.SFile f : files) {
+                          if (f.size > 0) bySize.computeIfAbsent(f.size, x -> new ArrayList<>()).add(f);
+                      }
+                      final List<Smart.SFile> cand = new ArrayList<>();
+                      for (List<Smart.SFile> l : bySize.values()) {
+                          if (l.size() > 1) cand.addAll(l);
+                      }
+                      final Map<Smart.SFile, String> hashes = new ConcurrentHashMap<>();
+                      if (!cand.isEmpty()) {
+                          ui.post(() -> tvStatus.setText(MainActivity.ar("مقارنة " + cand.size() + " ملفاً متشابهة الحجم...")));
+                          ExecutorService hp = Executors.newFixedThreadPool(3);
+                          for (final Smart.SFile f : cand) {
+                              hp.execute(() -> {
+                                  String h = hashOf(f);
+                                  if (!h.isEmpty()) hashes.put(f, h);
+                              });
+                          }
+                          hp.shutdown();
+                          hp.awaitTermination(3, TimeUnit.HOURS);
+                      }
+                      List<Smart.SFile> primaries = Smart.applyDuplicates(files, hashes);
+
+                      List<Smart.SFile> left = new ArrayList<>();
+                      final List<Smart.Group> gs = m == 1 ? Smart.groupByMeta(primaries, left) : Smart.groupByName(primaries, left);
+                      final Smart.Group un = new Smart.Group();
+                      un.unclassified = true;
+                      un.name = UNCL_NAME;
+                      un.files.addAll(left);
+                      final int dups = files.size() - primaries.size();
+                      ui.post(() -> showReport(gs, un, n, dups));
+                  } catch (Exception e) {
+                      final String msg = String.valueOf(e.getMessage());
+                      ui.post(() -> {
+                          busy = false;
+                          prog.setVisibility(View.GONE);
+                          tvStatus.setText("خطأ: " + msg);
+                          refreshButtons();
+                      });
+                  }
+              }
+
+              private void showReport(List<Smart.Group> gs, Smart.Group un, int n, int dups) {
+                  busy = false;
+                  prog.setVisibility(View.GONE);
+                  tvStatus.setText("");
+                  groups = gs;
+                  unclass = un;
+                  scannedCount = n;
+                  dupFiles = dups;
+                  hasReport = n > 0;
+                  if (n == 0) {
+                      tvStatus.setText("لا توجد ملفات MP3 في هذا المجلد");
+                  } else {
+                      renderAll();
+                  }
+                  refreshButtons();
+              }
+
+              private void renderAll() {
+                  int classified = 0;
+                  for (Smart.Group g : groups) classified += g.files.size();
+                  String s = "فُحص " + scannedCount + " ملف MP3\n"
+                          + "المجموعات المكتشفة: " + groups.size() + "  (" + classified + " ملف)\n"
+                          + "غير المصنَّف: " + unclass.files.size() + " ملف\n"
+                          + "نسخ متطابقة تماماً: " + dupFiles + " ملف\n\n"
+                          + "اضغط على اسم أي مجموعة لعرض ملفاتها، واضغط على «✎» لتغيير اسمها، واضغط على أي ملف لنقله إلى مجموعة أخرى. ولا يتحرك شيء قبل زر «نفّذ التنظيم».";
+                  tvSummary.setText(MainActivity.ar(s));
+                  tvSummary.setVisibility(View.VISIBLE);
+                  listBox.removeAllViews();
+                  for (Smart.Group g : groups) listBox.addView(groupRow(g));
+                  if (!unclass.files.isEmpty()) listBox.addView(groupRow(unclass));
+              }
+
+              private LinearLayout groupRow(final Smart.Group g) {
+                  int pad = (int) (12 * d);
+                  LinearLayout card = new LinearLayout(act);
+                  card.setOrientation(LinearLayout.VERTICAL);
+                  card.setBackground(act.shape(CARDC, 14, 0));
+                  card.setPadding(pad, pad, pad, pad);
+                  LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(-1, -2);
+                  cl.topMargin = (int) (8 * d);
+                  card.setLayoutParams(cl);
+
+                  LinearLayout head = new LinearLayout(act);
+                  head.setOrientation(LinearLayout.HORIZONTAL);
+                  String title = g.name + "  (" + g.files.size() + ")";
+                  if (!g.unclassified) title += "  —  ثقة " + g.confidence + "٪";
+                  TextView nm = act.text(MainActivity.ar(title), 16, g.unclassified ? CORAL : GOLD, true);
+                  nm.setOnClickListener(v -> {
+                      if (open.contains(g)) open.remove(g);
+                      else open.add(g);
+                      renderAll();
+                  });
+                  head.addView(nm, new LinearLayout.LayoutParams(0, -2, 1f));
+                  if (!g.unclassified) {
+                      TextView ed = act.text("✎", 20, MINT, true);
+                      ed.setPadding((int) (12 * d), 0, (int) (4 * d), 0);
+                      ed.setOnClickListener(v -> rename(g));
+                      head.addView(ed, new LinearLayout.LayoutParams(-2, -2));
+                  }
+                  card.addView(head, new LinearLayout.LayoutParams(-1, -2));
+
+                  if (open.contains(g)) {
+                      List<Smart.SFile> ord = g.unclassified ? g.files : Smart.ordered(g.files);
+                      int shown = 0;
+                      for (final Smart.SFile f : ord) {
+                          if (shown >= 300) break;
+                          shown++;
+                          String t = f.name + (f.path.isEmpty() ? "" : "\nالمكان: " + f.path);
+                          if (!f.copies.isEmpty()) t += "\n(معه " + f.copies.size() + " نسخة متطابقة)";
+                          TextView ft = act.text(MainActivity.ar(t), 13, CREAM, false);
+                          ft.setPadding(0, (int) (8 * d), 0, (int) (4 * d));
+                          ft.setOnClickListener(v -> moveDialog(f, g));
+                          card.addView(ft, new LinearLayout.LayoutParams(-1, -2));
+                          View line = new View(act);
+                          line.setBackgroundColor(LINEC);
+                          card.addView(line, new LinearLayout.LayoutParams(-1, 1));
+                      }
+                      if (ord.size() > shown) {
+                          card.addView(act.text(MainActivity.ar("... ويبقى " + (ord.size() - shown) + " ملف لا يظهر هنا لكنه محسوب"), 13, SOFT, false));
+                      }
+                  }
+                  return card;
+              }
+
+              private void rename(final Smart.Group g) {
+                  final EditText et = new EditText(act);
+                  et.setText(g.name);
+                  new AlertDialog.Builder(act)
+                          .setTitle("اسم المجلد")
+                          .setView(et)
+                          .setPositiveButton("حفظ", (dlg, w) -> {
+                              String nn = Smart.safeName(et.getText().toString());
+                              g.name = nn;
+                              renderAll();
+                          })
+                          .setNegativeButton("إلغاء", null)
+                          .show();
+              }
+
+              private void moveDialog(final Smart.SFile f, final Smart.Group from) {
+                  final List<Smart.Group> targets = new ArrayList<>();
+                  List<String> names = new ArrayList<>();
+                  for (Smart.Group g : groups) {
+                      if (g != from) {
+                          targets.add(g);
+                          names.add(g.name);
+                      }
+                  }
+                  if (from != unclass) {
+                      targets.add(unclass);
+                      names.add(UNCL_NAME);
+                  }
+                  if (targets.isEmpty()) return;
+                  new AlertDialog.Builder(act)
+                          .setTitle("انقل هذا الملف إلى:")
+                          .setItems(names.toArray(new String[0]), (dlg, which) -> {
+                              Smart.Group to = targets.get(which);
+                              from.files.remove(f);
+                              to.files.add(f);
+                              if (from.files.isEmpty() && from != unclass) groups.remove(from);
+                              renderAll();
+                          })
+                          .setNegativeButton("إلغاء", null)
+                          .show();
+              }
+
+              // ------------------------------------------------------------------ التنفيذ
+              private int countCopies(List<Smart.SFile> files) {
+                  int c = 0;
+                  for (Smart.SFile f : files) c += f.copies.size();
+                  return c;
+              }
+
+              private void confirmRun() {
+                  if (busy || !hasReport) return;
+                  int moved = 0, copies = 0;
+                  for (Smart.Group g : groups) {
+                      moved += g.files.size();
+                      copies += countCopies(g.files);
+                  }
+                  int u = unclass.files.size();
+                  int uc = countCopies(unclass.files);
+                  String m1 = "سيُنشأ " + groups.size() + " مجلداً للمجموعات، وسيُنقل " + (moved + copies + u + uc) + " ملفاً:\n"
+                          + "• " + moved + " ملف إلى مجلدات المجموعات\n"
+                          + "• " + (copies + uc) + " نسخة متطابقة إلى مجلد «" + DUP_NAME + "»\n"
+                          + "• " + u + " ملف إلى «" + UNCL_NAME + "»، في مجلدات لا يزيد أي منها عن " + Smart.MAX_UNCLASSIFIED + " ملفاً\n\n"
+                          + "وتُحذف المجلدات الفارغة تماماً بعد النقل. ولا يُحذف أي ملف ولا يُغيَّر اسمه.";
+                  new AlertDialog.Builder(act)
+                          .setTitle("المعاينة النهائية")
+                          .setMessage(MainActivity.ar(m1))
+                          .setPositiveButton("متابعة", (dlg, w) -> new AlertDialog.Builder(act)
+                                  .setTitle("تأكيد نهائي")
+                                  .setMessage("هل تنفّذ التنظيم الآن؟ يمكنك التراجع بعده بزر «تراجع عن آخر تنظيم».")
+                                  .setPositiveButton("نعم، نفّذ", (d2, w2) -> startRun())
+                                  .setNegativeButton("إلغاء", null)
+                                  .show())
+                          .setNegativeButton("إلغاء", null)
+                          .show();
+              }
+
+              private void startRun() {
+                  if (busy) return;
+                  busy = true;
+                  refreshButtons();
+                  prog.setVisibility(View.VISIBLE);
+                  tvResult.setVisibility(View.GONE);
+                  tvStatus.setText("جاري التنظيم...");
+                  new Thread(this::doRun).start();
+              }
+
+              static boolean supportsMove(ContentResolver cr, Uri doc) {
+                  Cursor c = null;
+                  try {
+                      c = cr.query(doc, new String[]{DocumentsContract.Document.COLUMN_FLAGS}, null, null, null);
+                      if (c != null && c.moveToFirst()) {
+                          return (c.getInt(0) & DocumentsContract.Document.FLAG_SUPPORTS_MOVE) != 0;
+                      }
+                  } catch (Exception ignored) {
+                  } finally {
+                      if (c != null) c.close();
+                  }
+                  return false;
+              }
+
+              private Uri treeUri(Uri nu, String fallbackId) {
+                  try {
+                      return DocumentsContract.buildDocumentUriUsingTree(scopeUri, DocumentsContract.getDocumentId(nu));
+                  } catch (Exception e) {
+                      try {
+                          return DocumentsContract.buildDocumentUriUsingTree(scopeUri, fallbackId);
+                      } catch (Exception e2) {
+                          return nu;
+                      }
+                  }
+              }
+
+              private final Map<String, Set<String>> namesIn = new HashMap<>();
+              private int moved, conflicts, failed;
+              private final List<String> problems = new ArrayList<>();
+              private JSONArray jCreated, jMoves, jDeleted;
+
+              private Set<String> namesOf(DocumentFile dir) {
+                  String key = dir.getUri().toString();
+                  Set<String> s = namesIn.get(key);
+                  if (s == null) {
+                      s = new HashSet<>();
+                      try {
+                          for (DocumentFile k : dir.listFiles()) {
+                              if (k.getName() != null) s.add(k.getName());
+                          }
+                      } catch (Exception ignored) {
+                      }
+                      namesIn.put(key, s);
+                  }
+                  return s;
+              }
+
+              private DocumentFile dirIn(DocumentFile parent, String name) {
+                  try {
+                      DocumentFile ex = parent.findFile(name);
+                      if (ex != null && ex.isDirectory()) return ex;
+                      String use = name;
+                      int i = 2;
+                      while (parent.findFile(use) != null) {
+                          use = name + " (" + i + ")";
+                          i++;
+                      }
+                      DocumentFile nd = parent.createDirectory(use);
+                      if (nd != null) {
+                          JSONObject o = new JSONObject();
+                          o.put("uri", nd.getUri().toString());
+                          o.put("name", use);
+                          jCreated.put(o);
+                      }
+                      return nd;
+                  } catch (Exception e) {
+                      return null;
+                  }
+              }
+
+              private void moveInto(Smart.SFile f, DocumentFile target) {
+                  Ref r = (Ref) f.ref;
+                  ContentResolver cr = act.getContentResolver();
+                  try {
+                      Uri src = r.file.getUri();
+                      Uri srcParent = r.parent.getUri();
+                      Uri dst = target.getUri();
+                      if (srcParent.equals(dst)) return;
+                      Set<String> names = namesOf(target);
+                      if (names.contains(f.name)) {
+                          conflicts++;
+                          if (problems.size() < 15) problems.add(f.name + " (اسم موجود في «" + target.getName() + "»، بقي مكانه)");
+                          return;
+                      }
+                      Uri nu = DocumentsContract.moveDocument(cr, src, srcParent, dst);
+                      if (nu == null) {
+                          failed++;
+                          if (problems.size() < 15) problems.add(f.name + " (تعذّر نقله)");
+                          return;
+                      }
+                      names.add(f.name);
+                      Uri doc = treeUri(nu, DocumentsContract.getDocumentId(dst) + "/" + f.name);
+                      JSONObject o = new JSONObject();
+                      o.put("doc", doc.toString());
+                      o.put("from", srcParent.toString());
+                      o.put("to", dst.toString());
+                      o.put("name", f.name);
+                      jMoves.put(o);
+                      moved++;
+                  } catch (Exception e) {
+                      failed++;
+                      if (problems.size() < 15) problems.add(f.name + " (" + e.getMessage() + ")");
+                  }
+              }
+
+              private void moveGroup(DocumentFile dir, List<Smart.SFile> primaries, boolean ordered) {
+                  List<Smart.SFile> ord = ordered ? Smart.ordered(primaries) : primaries;
+                  List<Smart.SFile> copies = new ArrayList<>();
+                  for (Smart.SFile f : ord) {
+                      moveInto(f, dir);
+                      copies.addAll(f.copies);
+                  }
+                  if (!copies.isEmpty()) {
+                      DocumentFile dd = dirIn(dir, DUP_NAME);
+                      if (dd != null) {
+                          for (Smart.SFile c : copies) moveInto(c, dd);
+                      }
+                  }
+              }
+
+              private boolean prune(DocumentFile dir, DocumentFile parent) {
+                  DocumentFile[] kids;
+                  try {
+                      kids = dir.listFiles();
+                  } catch (Exception e) {
+                      return false;
+                  }
+                  boolean allGone = true;
+                  for (DocumentFile k : kids) {
+                      if (k.isDirectory()) {
+                          if (!prune(k, dir)) allGone = false;
+                      } else {
+                          allGone = false;
+                      }
+                  }
+                  if (allGone && parent != null) {
+                      // فحص ثانٍ مباشر: لا نحذف إلا مجلداً أكد النظام أنه لا شيء فيه
+                      if (!isEmptyDir(scopeUri, dir.getUri())) return false;
+                      try {
+                          JSONObject o = new JSONObject();
+                          o.put("parent", parent.getUri().toString());
+                          o.put("name", dir.getName());
+                          boolean ok = dir.delete();
+                          if (ok) {
+                              jDeleted.put(o);
+                              return true;
+                          }
+                      } catch (Exception ignored) {
+                      }
+                      return false;
+                  }
+                  return false;
+              }
+
+              private void doRun() {
+                  try {
+                      ContentResolver cr = act.getContentResolver();
+                      namesIn.clear();
+                      moved = 0;
+                      conflicts = 0;
+                      failed = 0;
+                      problems.clear();
+                      jCreated = new JSONArray();
+                      jMoves = new JSONArray();
+                      jDeleted = new JSONArray();
+
+                      Smart.SFile probe = null;
+                      for (Smart.Group g : groups) {
+                          if (!g.files.isEmpty()) {
+                              probe = g.files.get(0);
+                              break;
+                          }
+                      }
+                      if (probe == null && !unclass.files.isEmpty()) probe = unclass.files.get(0);
+                      if (probe == null) {
+                          finishRun(null, "لا يوجد ما يُنقل");
+                          return;
+                      }
+                      if (!supportsMove(cr, ((Ref) probe.ref).file.getUri())) {
+                          finishRun(null, "هذا الكارت لا يدعم النقل المباشر عبر أندرويد، فلم يُنقل أي شيء حفاظاً على ملفاتك.");
+                          return;
+                      }
+
+                      // أسماء المجلدات الرئيسية بلا تكرار
+                      Set<String> used = new HashSet<>();
+                      used.add(UNCL_NAME.toLowerCase(Locale.US));
+                      for (Smart.Group g : groups) {
+                          if (g.files.isEmpty() || g.skip) continue;
+                          String base = Smart.safeName(g.name);
+                          String nm = base;
+                          int i = 2;
+                          while (!used.add(nm.toLowerCase(Locale.US))) {
+                              nm = base + " (" + i + ")";
+                              i++;
+                          }
+                          final String shown = nm;
+                          ui.post(() -> tvStatus.setText("جاري نقل: " + shown));
+                          DocumentFile dir = dirIn(scope, nm);
+                          if (dir == null) {
+                              failed += g.files.size();
+                              problems.add("تعذّر إنشاء المجلد «" + nm + "»");
+                              continue;
+                          }
+                          moveGroup(dir, g.files, true);
+                      }
+
+                      if (!unclass.files.isEmpty()) {
+                          ui.post(() -> tvStatus.setText("جاري نقل غير المصنَّف..."));
+                          DocumentFile main = dirIn(scope, UNCL_NAME);
+                          if (main != null) {
+                              if (unclass.files.size() <= Smart.MAX_UNCLASSIFIED) {
+                                  moveGroup(main, unclass.files, false);
+                              } else {
+                                  List<Smart.Group> chunks = Smart.chunkUnclassified(unclass.files, Smart.MAX_UNCLASSIFIED);
+                                  Set<String> cu = new HashSet<>();
+                                  for (Smart.Group c : chunks) {
+                                      String base = Smart.safeName(c.name);
+                                      String nm = base;
+                                      int i = 2;
+                                      while (!cu.add(nm.toLowerCase(Locale.US))) {
+                                          nm = base + " (" + i + ")";
+                                          i++;
+                                      }
+                                      DocumentFile sub = dirIn(main, nm);
+                                      if (sub != null) moveGroup(sub, c.files, false);
+                                  }
+                              }
+                          }
+                      }
+
+                      ui.post(() -> tvStatus.setText("حذف المجلدات الفارغة..."));
+                      prune(scope, null);
+
+                      JSONObject j = new JSONObject();
+                      j.put("v", 1);
+                      j.put("scope", scopeUri.toString());
+                      j.put("time", System.currentTimeMillis());
+                      j.put("created", jCreated);
+                      j.put("moves", jMoves);
+                      j.put("deleted", jDeleted);
+                      writeJournal(j.toString());
+                      finishRun(j, null);
+                  } catch (Exception e) {
+                      finishRun(null, "خطأ: " + e.getMessage());
+                  }
+              }
+
+              private void writeJournal(String text) {
+                  try {
+                      FileOutputStream fo = new FileOutputStream(journalFile());
+                      fo.write(text.getBytes(StandardCharsets.UTF_8));
+                      fo.close();
+                  } catch (Exception ignored) {
+                  }
+                  try {
+                      DocumentFile ex = scope.findFile(CARD_JOURNAL);
+                      Uri u = ex != null ? ex.getUri() : null;
+                      if (u == null) {
+                          DocumentFile nf = scope.createFile("application/json", CARD_JOURNAL);
+                          if (nf != null) u = nf.getUri();
+                      }
+                      if (u != null) {
+                          OutputStream os = act.getContentResolver().openOutputStream(u, "wt");
+                          if (os != null) {
+                              os.write(text.getBytes(StandardCharsets.UTF_8));
+                              os.close();
+                          }
+                      }
+                  } catch (Exception ignored) {
+                  }
+              }
+
+              private void finishRun(final JSONObject j, final String err) {
+                  final int mv = moved, cf = conflicts, fl = failed;
+                  final int del = jDeleted == null ? 0 : jDeleted.length();
+                  final List<String> pr = new ArrayList<>(problems);
+                  ui.post(() -> {
+                      busy = false;
+                      prog.setVisibility(View.GONE);
+                      tvStatus.setText("");
+                      hasReport = false;
+                      if (err != null) {
+                          tvResult.setText(err);
+                      } else {
+                          StringBuilder sb = new StringBuilder();
+                          sb.append("تم التنظيم: نُقل ").append(mv).append(" ملفاً");
+                          sb.append("، وحُذف ").append(del).append(" مجلداً فارغاً.");
+                          if (cf > 0) sb.append("\nتعارض أسماء (بقيت مكانها): ").append(cf);
+                          if (fl > 0) sb.append("\nتعذّر نقل: ").append(fl);
+                          for (String s : pr) sb.append("\n• ").append(s);
+                          sb.append("\n\nالآن يمكنك تشغيل «ترتيب الكارت» على المجلد الرئيسي إن أردت ضبط ترتيب الراديو.");
+                          tvResult.setText(MainActivity.ar(sb.toString()));
+                          listBox.removeAllViews();
+                          tvSummary.setVisibility(View.GONE);
+                      }
+                      tvResult.setVisibility(View.VISIBLE);
+                      refreshButtons();
+                  });
+              }
+
+              // ------------------------------------------------------------------ التراجع
+              private String readJournal() {
+                  try {
+                      File f = journalFile();
+                      if (!f.exists()) return null;
+                      FileInputStream fi = new FileInputStream(f);
+                      ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                      byte[] buf = new byte[8192];
+                      int n;
+                      while ((n = fi.read(buf)) > 0) bo.write(buf, 0, n);
+                      fi.close();
+                      return new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                  } catch (Exception e) {
+                      return null;
+                  }
+              }
+
+              private void confirmUndo() {
+                  if (busy || !journalFile().exists()) return;
+                  new AlertDialog.Builder(act)
+                          .setTitle("التراجع")
+                          .setMessage("سيعيد التطبيق كل الملفات التي نقلها في آخر تنظيم إلى أماكنها الأصلية، ويعيد المجلدات الفارغة التي حُذفت، ويحذف المجلدات التي أنشأها إن صارت فارغة. هل تتراجع؟")
+                          .setPositiveButton("نعم، تراجع", (dlg, w) -> startUndo())
+                          .setNegativeButton("إلغاء", null)
+                          .show();
+              }
+
+              private void startUndo() {
+                  if (busy) return;
+                  busy = true;
+                  refreshButtons();
+                  prog.setVisibility(View.VISIBLE);
+                  tvResult.setVisibility(View.GONE);
+                  tvStatus.setText("جاري التراجع...");
+                  new Thread(this::doUndo).start();
+              }
+
+              private boolean isEmptyDir(Uri tree, Uri doc) {
+                  Cursor c = null;
+                  try {
+                      Uri kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(doc));
+                      c = act.getContentResolver().query(kids, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID}, null, null, null);
+                      return c != null && c.getCount() == 0;
+                  } catch (Exception e) {
+                      return false;
+                  } finally {
+                      if (c != null) c.close();
+                  }
+              }
+
+              private void doUndo() {
+                  int back = 0, bad = 0, recreated = 0, removed = 0;
+                  String err = null;
+                  try {
+                      String text = readJournal();
+                      if (text == null) throw new Exception("لا يوجد سجل للتراجع");
+                      JSONObject j = new JSONObject(text);
+                      ContentResolver cr = act.getContentResolver();
+                      Uri tree = Uri.parse(j.getString("scope"));
+                      JSONArray del = j.getJSONArray("deleted");
+                      JSONArray mv = j.getJSONArray("moves");
+                      JSONArray cre = j.getJSONArray("created");
+                      for (int i = del.length() - 1; i >= 0; i--) {
+                          JSONObject o = del.getJSONObject(i);
+                          try {
+                              Uri nu = DocumentsContract.createDocument(cr, Uri.parse(o.getString("parent")),
+                                      DocumentsContract.Document.MIME_TYPE_DIR, o.getString("name"));
+                              if (nu != null) recreated++;
+                          } catch (Exception ignored) {
+                          }
+                      }
+                      for (int i = mv.length() - 1; i >= 0; i--) {
+                          JSONObject o = mv.getJSONObject(i);
+                          try {
+                              Uri nu = DocumentsContract.moveDocument(cr, Uri.parse(o.getString("doc")),
+                                      Uri.parse(o.getString("to")), Uri.parse(o.getString("from")));
+                              if (nu != null) back++;
+                              else bad++;
+                          } catch (Exception e) {
+                              bad++;
+                          }
+                      }
+                      for (int i = cre.length() - 1; i >= 0; i--) {
+                          JSONObject o = cre.getJSONObject(i);
+                          try {
+                              Uri u = Uri.parse(o.getString("uri"));
+                              if (isEmptyDir(tree, u) && DocumentsContract.deleteDocument(cr, u)) removed++;
+                          } catch (Exception ignored) {
+                          }
+                      }
+                      if (bad == 0) journalFile().delete();
+                  } catch (Exception e) {
+                      err = "تعذّر التراجع: " + e.getMessage();
+                  }
+                  final String fe = err;
+                  final int fb = back, fbad = bad, fr = recreated, frm = removed;
+                  ui.post(() -> {
+                      busy = false;
+                      prog.setVisibility(View.GONE);
+                      tvStatus.setText("");
+                      if (fe != null) {
+                          tvResult.setText(fe);
+                      } else {
+                          String s = "تم التراجع: أُعيد " + fb + " ملفاً إلى مكانه";
+                          if (fbad > 0) s += "، وتعذّر " + fbad;
+                          s += "، وأُعيد " + fr + " مجلداً فارغاً، وحُذف " + frm + " مجلداً أنشأه التنظيم.";
+                          tvResult.setText(MainActivity.ar(s));
+                      }
+                      tvResult.setVisibility(View.VISIBLE);
+                      resetResults();
+                      refreshButtons();
+                  });
+              }
+          }
+          EOF
+
           cat > app/src/main/java/com/example/ordercopy/Sorter.java <<'EOF'
           package com.example.ordercopy;
 
@@ -5189,9 +6953,9 @@ jobs:
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v3.2-${{ github.run_number }}
-          name: "مُرتب كارت جوك 3.2 (${{ github.run_number }})"
+          tag_name: v4.0-${{ github.run_number }}
+          name: "مُرتب كارت جوك 4.0 (${{ github.run_number }})"
           body: |
-            تطبيق «مُرتب كارت جوك» من شركة هود للتكنولوجيا، الإصدار 3.2.
+            تطبيق «مُرتب كارت جوك» من شركة هود للتكنولوجيا، الإصدار 4.0.
             إن ظهرت رسالة «التطبيق لم يُثبَّت»: افتح إعدادات الهاتف ثم التطبيقات، واسمح لتطبيق الملفات أو المتصفح الذي نزّلت منه بتثبيت التطبيقات الخارجية، ثم أعد المحاولة.
           files: Murattib-Card-JOC.apk
